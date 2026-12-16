@@ -14,8 +14,20 @@ CLASSES = ("background", "car", "motorcycle", "bus", "truck")
 def build_model(pretrained=False):
     weights = FasterRCNN_MobileNet_V3_Large_320_FPN_Weights.DEFAULT if pretrained else None
     model = fasterrcnn_mobilenet_v3_large_320_fpn(weights=weights, weights_backbone=None)
-    features = model.roi_heads.box_predictor.cls_score.in_features
-    model.roi_heads.box_predictor = FastRCNNPredictor(features, len(CLASSES))
+    original = model.roi_heads.box_predictor
+    predictor = FastRCNNPredictor(original.cls_score.in_features, len(CLASSES))
+    if weights is not None:
+        categories = weights.meta["categories"]
+        with torch.no_grad():
+            for label, name in enumerate(CLASSES):
+                source = 0 if label == 0 else categories.index(name)
+                predictor.cls_score.weight[label].copy_(original.cls_score.weight[source])
+                predictor.cls_score.bias[label].copy_(original.cls_score.bias[source])
+                target_box = slice(4 * label, 4 * (label + 1))
+                source_box = slice(4 * source, 4 * (source + 1))
+                predictor.bbox_pred.weight[target_box].copy_(original.bbox_pred.weight[source_box])
+                predictor.bbox_pred.bias[target_box].copy_(original.bbox_pred.bias[source_box])
+    model.roi_heads.box_predictor = predictor
     return model
 
 

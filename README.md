@@ -85,4 +85,4 @@ Compare the baseline counter against [Roboflow Supervision](https://github.com/r
 
 ## Project status
 
-The included synthetic dataset is a smoke fixture. It is not included in real performance reporting. A first portfolio release should include a recorded video demo, held-out AP/AP50, manual crossing counts with count error, and a working response from the authenticated Cloud Run deployment.
+The [road-scene pilot](benchmarks/road_scenes_pilot.md) records a real two-epoch fine-tuning run, a comparison on 32 held-out images, a manual check of the six-second traffic clip, and the local API verification. Synthetic fixtures are kept separate from the pilot results. Wider video validation and authenticated Cloud Run deployment are pending.

@@ -93,8 +93,11 @@ def main():
     parser.add_argument("--batch-size", type=int, default=2)
     parser.add_argument("--device", default="cpu")
     parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--lr", type=float, default=0.001)
     parser.add_argument("--from-scratch", action="store_true", help="Skip pretrained weights, useful for offline smoke runs")
     args = parser.parse_args()
+    if args.lr <= 0:
+        parser.error("learning rate must be positive")
     if min(args.epochs, args.batch_size) < 1:
         parser.error("epochs and batch-size must be at least 1")
     if args.train_annotations.resolve() == args.val_annotations.resolve():
@@ -107,7 +110,7 @@ def main():
     device = torch.device(args.device)
     model = build_model(pretrained=not args.from_scratch).to(device)
     loader = DataLoader(train, batch_size=args.batch_size, shuffle=True, collate_fn=collate)
-    optimizer = torch.optim.SGD(model.parameters(), lr=0.005, momentum=0.9, weight_decay=0.0005)
+    optimizer = torch.optim.SGD(model.parameters(), lr=args.lr, momentum=0.9, weight_decay=0.0005)
     best = float("-inf")
     for epoch in range(1, args.epochs + 1):
         model.train()
