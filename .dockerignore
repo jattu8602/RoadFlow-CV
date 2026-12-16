@@ -5,3 +5,5 @@ outputs
 tests
 **/__pycache__
 .pytest_cache
+models/smoke.pt
+models/vehicles.onnx

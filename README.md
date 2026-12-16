@@ -86,3 +86,11 @@ Compare the baseline counter against [Roboflow Supervision](https://github.com/r
 ## Project status
 
 The [road-scene pilot](benchmarks/road_scenes_pilot.md) records a real two-epoch fine-tuning run, a comparison on 32 held-out images, a manual check of the six-second traffic clip, and the local API verification. Synthetic fixtures are kept separate from the pilot results. Wider video validation and authenticated Cloud Run deployment are pending.
+
+## Render deployment
+
+The free Render service uses `Dockerfile.render` and the `/health` readiness endpoint. The build stage recreates the pilot checkpoint from the pinned data subset and training settings, then exports it to ONNX. The runtime needs only ONNX Runtime, OpenCV, and the web server. It does not download dataset images or train on startup. A rebuild runs the same training procedure, but it is not a byte-for-byte copy of the separately saved pilot checkpoint.
+
+The API accepts the same JPEG or PNG request body and returns boxes in source-image coordinates. It letterboxes images to the export graph's 640×360 input. Use `/docs` to inspect the API and `/health` to verify startup. The [pilot benchmark](benchmarks/road_scenes_pilot.md) reports the PyTorch evaluation. The ONNX serving path is independently smoke-tested and its AP is not reported there.
+
+[Deploy on Render](https://dashboard.render.com/blueprint/new?repo=https://github.com/jattu8602/RoadFlow-CV)

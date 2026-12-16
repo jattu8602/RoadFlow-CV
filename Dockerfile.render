@@ -1,0 +1,19 @@
+FROM python:3.12-slim-bookworm AS model-build
+ENV PYTHONUNBUFFERED=1 OMP_NUM_THREADS=4 MKL_NUM_THREADS=4
+WORKDIR /app
+COPY requirements.txt .
+RUN pip install --no-cache-dir torch==2.7.1 torchvision==0.22.1 --index-url https://download.pytorch.org/whl/cpu \
+    && pip install --no-cache-dir -r requirements.txt 'onnx==1.23.2'
+COPY roadflow/ roadflow/
+COPY benchmarks/ benchmarks/
+RUN sh benchmarks/build_render_model.sh
+
+FROM python:3.12-slim-bookworm
+ENV PYTHONUNBUFFERED=1 OMP_NUM_THREADS=1 PORT=10000 MODEL_CHECKPOINT=/app/models/vehicles.onnx
+WORKDIR /app
+COPY requirements-render.txt .
+RUN pip install --no-cache-dir -r requirements-render.txt
+COPY roadflow/ roadflow/
+COPY --from=model-build /app/models/vehicles.onnx models/vehicles.onnx
+EXPOSE 10000
+CMD ["sh", "-c", "exec uvicorn roadflow.api:app --host 0.0.0.0 --port \"${PORT}\" --limit-concurrency 4"]

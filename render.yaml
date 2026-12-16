@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: roadflow-cv
+    runtime: docker
+    plan: free
+    region: singapore
+    branch: main
+    dockerfilePath: ./Dockerfile.render
+    dockerContext: .
+    healthCheckPath: /health

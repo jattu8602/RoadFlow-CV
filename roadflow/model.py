@@ -8,7 +8,7 @@ from torchvision.models.detection import (
 from torchvision.models.detection.faster_rcnn import FastRCNNPredictor
 from torchvision.transforms.functional import to_tensor
 
-CLASSES = ("background", "car", "motorcycle", "bus", "truck")
+from roadflow.labels import CLASSES
 
 
 def build_model(pretrained=False):
